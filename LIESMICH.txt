@@ -1,0 +1,14 @@
+HTML-Werkstatt – so kommt sie aufs iPad
+
+1. Auf github.com anmelden (oder gratis Konto erstellen).
+2. Neues Repository erstellen, z.B. "html-werkstatt", auf "Public" stellen.
+3. "uploading an existing file" anklicken und ALLE Dateien aus diesem Ordner
+   hochladen (index.html, manifest.webmanifest, icon-180.png, icon-192.png,
+   icon-512.png). Dann "Commit changes".
+4. Im Repository: Settings > Pages > Branch "main" / Ordner "/ (root)" > Save.
+5. Nach 1–2 Minuten ist die App erreichbar unter:
+   https://DEIN-BENUTZERNAME.github.io/html-werkstatt/
+6. Auf dem iPad den Link in Safari öffnen, Teilen-Knopf > "Zum Home-Bildschirm".
+   Jetzt startet die App wie eine richtige App mit eigenem Symbol.
+
+Der Fortschritt wird auf dem iPad gespeichert (pro Gerät und Browser).

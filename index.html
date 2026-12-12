@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HTML-Werkstatt</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="HTML-Werkstatt">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffd23f">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="claude:search" content="Interaktive Lern-App, die Anfängern HTML und erste CSS-Grundlagen Schritt für Schritt beibringt. In zwölf Levels liest man kurze Erklärungen, schreibt Code in einem Live-Editor mit Vorschau, erfüllt automatisch geprüfte Missionen, löst Quizfragen und sammelt XP. Am Schluss baut man im Projekt-Modus eine eigene Website. Gelb-schwarzer, verspielter Werkstatt-Look, wie ein Coding-Kurs oder Lernspiel.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning for a 14-year-old: playful, clear, a bit of game
+   IDEA a workshop bench: tags are tools, each level is a job ticket you complete
+   PICTURE the live workbench itself: code editor beside a real browser window
+   COLOUR sun yellow field, ink black, pink for tags, electric blue for actions, green ticks
+   TYPE Rubik 800 display + Rubik text, JetBrains Mono for code
+   LAYOUT laptop: yellow header band, level path left, lesson + bench right; phone: path as chip row, everything stacked */
+:root{color-scheme:light dark;--bg:light-dark(#fffdf6,#131218);--ink:light-dark(#17161c,#f3f0e7);--mut:light-dark(#5d5a68,#aaa6b6);--card:light-dark(#ffffff,#1c1b23);--line:light-dark(#e8e2d0,#2d2b36);--sun:#ffd23f;--pink:#ff5c8a;--blue:light-dark(#2f4bff,#8796ff);--ok:light-dark(#0f9a5f,#3fd492);--soft:light-dark(#fff1bd,#2b2715);--edge:light-dark(#17161c,#3a3846);--mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance}
+code{font-family:var(--mono);font-size:.88em;background:var(--soft);padding:.08em .35em;border-radius:6px;overflow-wrap:anywhere}
+button{font:inherit;color:inherit}
+a{color:var(--blue)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--sun);color:#17161c;padding:16px max(4vw,16px) 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 24px;align-items:center}
+.brand{display:flex;gap:12px;align-items:center}
+.brand svg{flex:none}
+.brand b{display:block;font-size:clamp(22px,3vw,30px);font-weight:800;letter-spacing:-.02em;line-height:1}
+.brand span{font-size:14px;font-weight:500}
+.stat{display:grid;gap:4px;justify-items:end;min-width:220px}
+.rank{font-weight:800;font-size:18px}
+.meter{width:100%;height:12px;background:#17161c;border-radius:99px;overflow:hidden;border:2px solid #17161c}
+.meter i{display:block;height:100%;width:0;background:var(--pink);border-radius:99px;transition:width .6s}
+.xpline{font-size:14px;font-weight:500;white-space:nowrap}
+.tabs{grid-column:1/-1;display:flex;gap:6px;overflow-x:auto;padding-bottom:0}
+.tabs a{flex:none;color:#17161c;text-decoration:none;font-weight:700;padding:10px 16px;border-radius:12px 12px 0 0;min-height:44px;display:flex;align-items:center}
+.tabs a[aria-current=page]{background:var(--bg);color:var(--ink)}
+.tabs a:not([aria-current=page]):hover{background:#ffe27a}
+@media(max-width:600px){.top{grid-template-columns:1fr}.stat{justify-items:start;min-width:0}}
+</style>
+<header class="top">
+  <div class="brand">
+    <svg viewBox="0 0 44 44" width="44" height="44" aria-hidden="true"><rect width="44" height="44" rx="11" fill="#17161c"/><path d="M16 14l-8 8 8 8M28 14l8 8-8 8" stroke="#ffd23f" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M24.5 11.5l-5 21" stroke="#ff5c8a" stroke-width="4" stroke-linecap="round"/></svg>
+    <div><b>HTML-Werkstatt</b><span>Von null zur eigenen Website</span></div>
+  </div>
+  <div class="stat" aria-live="polite">
+    <div class="rank" id="rank">Neuling</div>
+    <div class="meter" role="progressbar" aria-label="Fortschritt zum nächsten Rang"><i id="xpbar"></i></div>
+    <div class="xpline"><b id="xp">0</b> XP · <span id="lvls">0</span> von 12 Levels · <span id="next"></span></div>
+  </div>
+  <nav class="tabs" aria-label="Bereiche">
+    <a href="#level-1" id="tab-learn">Lernpfad</a>
+    <a href="#projekt" id="tab-projekt">Mein Projekt</a>
+    <a href="#spickzettel" id="tab-spick">Spickzettel</a>
+  </nav>
+</header>
+
+<style>
+.wrap{display:grid;grid-template-columns:260px minmax(0,1fr);gap:32px;max-width:1440px;margin:0 auto;padding:28px max(4vw,16px) 64px}
+.path{position:sticky;top:16px;align-self:start;max-height:calc(100vh - 32px);overflow:auto;padding-right:4px}
+.path h2{font-size:15px;font-weight:700;color:var(--mut);margin:0 0 10px}
+.path ol{list-style:none;margin:0;padding:0}
+.path li{position:relative}
+.path li:not(:last-child)::before{content:"";position:absolute;left:19px;top:40px;bottom:-4px;width:3px;background:var(--line)}
+.path li.d:not(:last-child)::before{background:var(--ok)}
+.node{display:flex;gap:12px;align-items:center;padding:6px;border-radius:14px;text-decoration:none;color:var(--ink);min-height:52px}
+.node:hover{background:var(--soft)}
+.node.cur{background:var(--sun);color:#17161c}
+.dot{flex:none;width:28px;height:28px;margin:0 3px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;border:2.5px solid var(--edge);background:var(--card);position:relative;z-index:1}
+.node.cur .dot{border-color:#17161c;background:#fff;color:#17161c}
+.node.done .dot{background:var(--ok);border-color:var(--ok);color:#fff}
+.node.lock{color:var(--mut)}
+.node.lock .dot{border-color:var(--line);color:var(--mut)}
+.nm{font-weight:700;font-size:15px;line-height:1.2}
+.nm small{display:block;font-weight:400;font-size:13px;opacity:.8}
+.projlink{margin-top:14px;border:2px dashed var(--edge)}
+.saved{font-size:13px;color:var(--mut);margin:14px 6px 0}
+@media(max-width:1000px){
+  .wrap{grid-template-columns:1fr;gap:20px;padding-top:16px}
+  .path{position:static;max-height:none;overflow:visible;padding:0}
+  .path ol{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x proximity}
+  .path li{flex:none;scroll-snap-align:start}
+  .path li::before{display:none}
+  .node{padding:6px 12px 6px 6px;border:2px solid var(--line);min-height:48px}
+  .nm small{display:none}
+  .node:not(.cur) .nm{max-width:9.5em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .projlink,.saved{display:none}
+}
+</style>
+<div class="wrap" id="v-learn">
+  <aside class="path" id="path" aria-label="Lernpfad"></aside>
+  <main id="lesson"></main>
+</div>
+
+<style>
+.lhead{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:end;justify-content:space-between;margin-bottom:18px}
+.lvl{display:inline-block;background:#17161c;color:var(--sun);font-weight:700;font-size:14px;padding:4px 10px;border-radius:8px;margin-bottom:10px}
+.lhead h1{font-size:clamp(32px,4.4vw,50px);font-weight:800}
+.kick{font-size:18px;color:var(--mut);margin:6px 0 0}
+.explain{font-size:17px;max-width:72ch}
+.explain p{margin:0 0 14px}
+.explain ul{margin:0 0 16px;padding-left:1.2em}
+.explain li{margin-bottom:6px}
+.explain li::marker{color:var(--pink)}
+pre.ex{background:#1b1a22;color:#e9e6f2;font:14px/1.6 var(--mono);padding:14px 16px;border-radius:14px;overflow-x:auto;margin:0 0 16px;tab-size:2}
+.hl .t,.ex .t{color:#ff7aa2}.hl .a,.ex .a{color:#ffd23f}.hl .s,.ex .s{color:#7ee0b5}.hl .c,.ex .c{color:#8a869a;font-style:italic}.hl .d,.ex .d{color:#9aa6ff}
+.gal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 16px}
+.gal figure{margin:0;border:2px solid var(--edge);border-radius:12px;overflow:hidden;background:var(--card)}
+.gal img{display:block;width:100%;height:auto}
+.gal figcaption{padding:6px 8px;font-size:14px;text-align:center}
+.picker{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 16px}
+.picker input{width:56px;height:44px;border:2px solid var(--edge);border-radius:10px;padding:2px;background:var(--card)}
+.picker code{font-size:16px}
+.bm,.bb,.bp{border-radius:12px;padding:26px 14px 14px;position:relative}
+.bm{background:light-dark(#ffe7ef,#3a1d29);border:2px dashed var(--pink);margin:0 0 16px;max-width:460px}
+.bb{background:#17161c;border:0}
+.bp{background:light-dark(#dfe4ff,#232a55)}
+.bc{background:var(--card);border-radius:8px;padding:12px;text-align:center;font-weight:700}
+.bm>span,.bb>span,.bp>span{position:absolute;top:5px;left:12px;font:600 13px var(--mono)}
+.bb>span{color:var(--sun)}
+.lay{display:grid;gap:6px;max-width:460px;margin:0 0 16px;font:600 14px var(--mono);color:#17161c}
+.lay>div{border-radius:10px;padding:10px 12px}
+.lh{background:var(--sun);display:flex;justify-content:space-between}
+.lh small{background:#fff;border-radius:6px;padding:0 8px;font:inherit}
+.lm{background:light-dark(#dfe4ff,#b9c2ff);display:grid;gap:6px}
+.lm div{background:#fff;border-radius:6px;padding:10px 8px}
+.lf{background:#17161c;color:#fff}
+.flexdemo{border:2px solid var(--edge);border-radius:14px;padding:14px;margin:0 0 16px;background:var(--card)}
+.fd{display:flex;gap:10px;background:var(--soft);border-radius:10px;padding:10px;margin-bottom:10px;transition:all .3s}
+.fd i{font-style:normal;font-weight:800;width:52px;height:52px;border-radius:10px;display:grid;place-items:center;background:var(--pink);color:#17161c}
+.fd i:nth-child(2){background:var(--sun)}.fd i:nth-child(3){background:#7ee0b5}
+.fbtns{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+</style>
+
+<style>
+.bench{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;margin:26px 0}
+.pane{border:2px solid var(--edge);border-radius:18px;overflow:hidden;background:var(--card);box-shadow:5px 5px 0 var(--edge);display:flex;flex-direction:column}
+.phead{display:flex;justify-content:space-between;align-items:center;gap:8px;background:#17161c;color:#f3f0e7;padding:6px 8px 6px 14px;font:600 14px var(--mono)}
+.phead .sm{background:#2b2a34;color:#f3f0e7;border-color:#2b2a34}
+.ed{display:grid;grid-template-columns:auto minmax(0,1fr);height:440px;background:#1b1a22}
+.ed:focus-within{box-shadow:inset 0 0 0 3px var(--sun)}
+.gut,.hl,.ed textarea{font:14px/1.6 var(--mono);tab-size:2;letter-spacing:0}
+.gut{padding:14px 8px 14px 12px;color:#5f5b6e;text-align:right;user-select:none;overflow:hidden;white-space:pre}
+.code{position:relative}
+.hl,.ed textarea{position:absolute;inset:0;margin:0;padding:14px;white-space:pre;border:0;overflow:auto}
+.hl{overflow:hidden;pointer-events:none;color:#e9e6f2;background:transparent}
+.ed textarea{color:transparent;-webkit-text-fill-color:transparent;background:transparent;caret-color:var(--sun);resize:none;outline:none}
+.ed textarea::selection{background:rgba(255,210,63,.32)}
+.det{padding:8px 14px;font-size:14px;background:light-dark(#eefbf4,#13261d);color:var(--ok);border-top:2px solid var(--edge);min-height:40px}
+.det.bad{background:light-dark(#fff0e6,#2e1d10);color:light-dark(#a24a00,#ffb27a)}
+.det p{margin:0}
+.bar{display:flex;align-items:center;gap:10px;background:light-dark(#ecebe6,#2a2933);padding:8px 10px}
+.bar .dots{display:flex;gap:5px}.bar .dots i{width:11px;height:11px;border-radius:50%;background:var(--pink)}.bar .dots i+i{background:var(--sun)}.bar .dots i+i+i{background:#7ee0b5}
+.ptab{background:var(--card);border-radius:8px 8px 0 0;padding:4px 12px;font-size:13px;font-weight:600;max-width:60%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:-8px;padding-bottom:10px}
+.url{flex:1;font:13px var(--mono);color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:right}
+.prev iframe{flex:1;width:100%;min-height:300px;border:0;background:#fff;display:block}
+@media(max-width:1180px){.bench{grid-template-columns:1fr}.ed{height:340px}.prev iframe{min-height:320px}}
+@media(max-width:600px){.gut,.hl,.ed textarea{font-size:16px}.ed{height:300px}}
+</style>
+
+<style>
+.below{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+.card{border:2px solid var(--edge);border-radius:18px;background:var(--card);padding:20px;box-shadow:5px 5px 0 var(--edge)}
+.card h2{font-size:24px;font-weight:800;margin-bottom:12px}
+.tasks{list-style:none;margin:0 0 16px;padding:0;display:grid;gap:8px}
+.tasks li{display:flex;gap:12px;align-items:flex-start;font-size:16px}
+.tasks li::before{content:"";flex:none;width:24px;height:24px;border-radius:50%;border:2.5px solid var(--mut);margin-top:1px;transition:all .2s}
+.tasks li.ok::before{background:var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' stroke='white' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/18px no-repeat;border-color:var(--ok)}
+.tasks li.ok{color:var(--mut)}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.btn,.sm{border:2px solid var(--edge);background:var(--card);border-radius:12px;font-weight:700;cursor:pointer;min-height:44px;padding:8px 14px}
+.sm{min-height:36px;padding:4px 10px;font-size:14px;border-radius:9px}
+.sm.on{background:var(--sun);color:#17161c}
+.btn:hover:not(:disabled),.sm:hover{background:var(--soft)}
+.btn.go{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.go:hover:not(:disabled){background:var(--blue);filter:brightness(1.1)}
+.btn.win{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.hintbox{background:var(--soft);border-radius:12px;padding:12px 14px;margin:14px 0 0}
+.solbox{margin-top:14px}
+.solbox pre{margin-bottom:8px}
+.q{padding:12px 0;border-top:2px solid var(--line)}
+.q:first-of-type{border-top:0;padding-top:0}
+.qq{font-weight:700;margin:0 0 10px}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:10px 14px;min-height:44px;cursor:pointer;font-size:16px}
+.opt:hover:not(:disabled){border-color:var(--edge)}
+.opt.right{border-color:var(--ok);background:light-dark(#e6f8ef,#14301f)}
+.opt.wrong{border-color:var(--pink);background:light-dark(#ffe9ef,#3a1a24);animation:shake .35s}
+.why{margin:10px 0 0;font-size:15px;color:var(--mut)}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.nav2{display:flex;justify-content:space-between;gap:10px;margin-top:26px;flex-wrap:wrap}
+.nav2 a{text-decoration:none;display:inline-flex;align-items:center;color:var(--ink)}
+@media(max-width:900px){.below{grid-template-columns:1fr}}
+</style>
+
+<style>
+.pv{max-width:1440px;margin:0 auto;padding:28px max(4vw,16px) 64px}
+.phero{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px}
+.phero h1{font-size:clamp(32px,4.4vw,50px);font-weight:800}
+.phero p{max-width:62ch;margin:8px 0 0;font-size:17px;color:var(--mut)}
+.score{background:#17161c;color:var(--sun);border-radius:16px;padding:12px 18px;font-weight:700;white-space:nowrap}
+.score b{font-size:40px;line-height:1}
+.ideas{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:10px;margin:0;padding:0;list-style:none}
+.ideas li{background:var(--soft);border-radius:12px;padding:12px 14px}
+.ideas b{display:block}
+.steps{margin:0;padding-left:1.3em;display:grid;gap:8px}
+.big .ed{height:560px}
+.big .prev iframe{min-height:560px}
+.full .bench{grid-template-columns:1fr}
+@media(max-width:1180px){.big .ed{height:400px}.big .prev iframe{min-height:420px}}
+.spick{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:18px;margin-top:20px}
+.spick h2{font-size:22px}
+.spick dl{margin:0;display:grid;gap:10px}
+.spick dt code{font-size:14px}
+.spick dd{margin:2px 0 0;font-size:15px;color:var(--mut)}
+.find{display:flex;gap:10px;align-items:center;margin-top:18px}
+.find input{font:16px Rubik,sans-serif;padding:10px 14px;border:2px solid var(--edge);border-radius:12px;background:var(--card);color:var(--ink);width:min(100%,380px);min-height:44px}
+.empty{color:var(--mut)}
+</style>
+<section class="pv" id="v-projekt" hidden>
+  <div class="phero">
+    <div><h1>Deine eigene Website</h1><p>Hier baust du deine Seite: über dich, dein Hobby, deinen Lieblingsverein. Die Vorlage ist schon da, ändere alles, was du willst. Gespeichert wird automatisch.</p></div>
+    <div class="score"><b id="pscore">0</b> / 10 Profi-Punkte</div>
+  </div>
+  <div id="pbox" class="big"></div>
+  <div class="below">
+    <div class="card"><h2>Profi-Checkliste</h2><ul class="tasks" id="pchecks"></ul></div>
+    <div class="card">
+      <h2>So kommt sie auf deinen Computer</h2>
+      <ol class="steps">
+        <li>Klick oben auf <b>Code kopieren</b>.</li>
+        <li>Öffne einen Text-Editor. Am besten das Gratis-Programm <b>Visual Studio Code</b>. Notfalls geht der <b>Editor</b> (Windows) oder <b>TextEdit</b> (Mac, unter Format auf «reiner Text» stellen).</li>
+        <li>Code einfügen und als <code>index.html</code> in einem neuen Ordner speichern.</li>
+        <li>Doppelklick auf die Datei: Sie öffnet sich im Browser. Das ist deine Website!</li>
+        <li>Eigene Fotos legst du in denselben Ordner und schreibst ihren Namen bei <code>src="…"</code>. Die Bilder <code>skate.svg</code>, <code>berg.svg</code> und <code>pizza.svg</code> gibt es nur hier in der Werkstatt.</li>
+        <li>Online stellen geht kostenlos, z.B. mit GitHub Pages oder Netlify. Frag dafür am besten deine Eltern.</li>
+      </ol>
+    </div>
+  </div>
+  <div class="card" style="margin-top:18px">
+    <h2>Ideen, falls dir nichts einfällt</h2>
+    <ul class="ideas">
+      <li><b>Hobby-Seite</b>Skaten, Gamen, Fussball: Ausrüstung als Liste, beste Momente als Bilder, Top-Tricks als Tabelle.</li>
+      <li><b>Fan-Seite</b>Dein Lieblingsverein oder deine Lieblingsband mit Steckbrief, Rangliste und Links.</li>
+      <li><b>Rezept-Seite</b>Dein bestes Gericht: Zutaten als Liste, Schritte nummeriert, ein Foto.</li>
+      <li><b>Game-Guide</b>Tipps für ein Spiel, eine Tabelle mit Items oder Gegnern, ein Formular für Fragen.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="pv" id="v-spick" hidden>
+  <h1 style="font-size:clamp(32px,4.4vw,50px);font-weight:800">Spickzettel</h1>
+  <div class="find"><input type="search" id="find" placeholder="Suchen, z.B. Bild oder Farbe" aria-label="Spickzettel durchsuchen"></div>
+  <div class="spick" id="spick"></div>
+</section>
+
+<style>
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,calc(100% + 40px));visibility:hidden;background:#17161c;color:#f3f0e7;padding:12px 18px;border-radius:14px;border:2px solid var(--sun);max-width:min(92vw,520px);font-weight:500;transition:transform .3s;z-index:20}
+.toast.on{transform:translate(-50%,0);visibility:visible}
+.toast code{background:#2b2a34;color:var(--sun)}
+.cf{position:fixed;inset:0;pointer-events:none;z-index:19;overflow:hidden}
+.cf i{position:absolute;top:-16px;width:10px;height:15px;border-radius:2px;animation:fall 1.5s cubic-bezier(.3,.6,.6,1) forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(720deg)}}
+</style>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="cf" id="cf"></div>
+
+<script>
+{
+const IMGSVG={
+skate:`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 200'><rect width='300' height='200' fill='#8fd3ff'/><circle cx='245' cy='45' r='24' fill='#ffd23f'/><path d='M0 200V140Q95 140 125 100H165V200Z' fill='#5b5866'/><path d='M125 100H165' stroke='#ff5c8a' stroke-width='5'/><rect y='172' width='300' height='28' fill='#3a3842'/><g transform='rotate(-14 160 90)'><rect x='128' y='96' width='74' height='9' rx='4.5' fill='#ff5c8a'/><circle cx='140' cy='110' r='6' fill='#17161c'/><circle cx='190' cy='110' r='6' fill='#17161c'/></g><path d='M148 90L162 60L182 86M162 60L160 36M160 44L138 56M160 44L184 34' stroke='#17161c' stroke-width='8' stroke-linecap='round' stroke-linejoin='round' fill='none'/><circle cx='159' cy='24' r='12' fill='#17161c'/></svg>`,
+berg:`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 200'><rect width='300' height='200' fill='#bfe6ff'/><circle cx='70' cy='50' r='22' fill='#ffd23f'/><path d='M-10 200L90 70L190 200Z' fill='#6c7a99'/><path d='M90 70L115 102L100 96L88 108L76 96L65 102Z' fill='#fff'/><path d='M80 200L200 45L320 200Z' fill='#4a5675'/><path d='M200 45L232 86L214 80L200 94L186 80L168 86Z' fill='#fff'/><path d='M0 200V170Q80 150 150 172T300 162V200Z' fill='#3fae6a'/></svg>`,
+pizza:`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 200'><rect width='300' height='200' fill='#2f4bff'/><circle cx='150' cy='100' r='80' fill='#e9a64b'/><circle cx='150' cy='100' r='68' fill='#e0412f'/><circle cx='150' cy='100' r='62' fill='#ffd977'/><g fill='#c8282c'><circle cx='125' cy='75' r='12'/><circle cx='175' cy='80' r='12'/><circle cx='150' cy='112' r='12'/><circle cx='118' cy='125' r='12'/><circle cx='182' cy='128' r='12'/></g><g fill='#2f8a3e'><ellipse cx='150' cy='70' rx='7' ry='4'/><ellipse cx='135' cy='100' rx='7' ry='4'/><ellipse cx='170' cy='105' rx='7' ry='4'/></g></svg>`};
+const IMG={};for(const k in IMGSVG)IMG[k]='data:image/svg+xml,'+encodeURIComponent(IMGSVG[k]);
+
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+const md=s=>s.replace(/\[\[(.+?)\]\]/g,(m,c)=>'<code>'+esc(c)+'</code>');
+const VOID=new Set('area base br col embed hr img input link meta source track wbr'.split(' '));
+
+const L=[
+{t:'Hallo Web!',k:'Tags und Elemente',
+intro:[
+'Jede Website, die du kennst, ob YouTube, Instagram oder Wikipedia, besteht im Kern aus <b>HTML</b>. Das heisst <em>HyperText Markup Language</em>. Damit sagst du dem Browser, <b>was</b> ein Stück Text ist: eine Überschrift, ein Absatz, ein Link, ein Bild.',
+'Dafür benutzt du <b>Tags</b>. Ein Tag steht in spitzen Klammern. Meistens gibt es ein Paar: ein Start-Tag wie [[<p>]] und ein End-Tag mit Schrägstrich wie [[</p>]]. Start-Tag, Inhalt und End-Tag zusammen heissen <b>Element</b>.',
+{code:'<h1>Das ist eine Überschrift</h1>\n<p>Das ist ein Absatz.</p>'},
+'[[h1]] steht für <em>heading 1</em> (Hauptüberschrift), [[p]] für <em>paragraph</em> (Absatz). Unten in der Werkbank tippst du links Code, rechts zeigt der Browser sofort das Ergebnis.'],
+start:'<h1>Hallo Welt</h1>\n<p>Das ist mein erster Absatz.</p>\n',
+tasks:[
+['Schreib deinen Namen in die Überschrift [[h1]]',d=>{const h=d.querySelector('h1');return h&&h.textContent.trim().length>1&&!/hallo welt/i.test(h.textContent)}],
+['Füge einen zweiten Absatz [[p]] hinzu',d=>d.querySelectorAll('p').length>=2],
+['Der zweite Absatz hat mindestens drei Wörter',d=>{const p=d.querySelectorAll('p')[1];return p&&p.textContent.trim().split(/\s+/).length>=3}]],
+hint:'Kopiere die ganze Zeile mit [[<p>…</p>]] und füge sie darunter nochmals ein. Dann änderst du nur den Text. Achte auf den Schrägstrich im End-Tag.',
+sol:'<h1>Lenny</h1>\n<p>Das ist mein erster Absatz.</p>\n<p>Ich lerne gerade HTML.</p>\n',
+quiz:[
+{q:'Wie sieht das End-Tag eines Absatzes aus?',o:['[[</p>]]','[[<p/>]]','[[<-p>]]','[[<end p>]]'],a:0,why:'Das End-Tag hat einen Schrägstrich direkt nach der spitzen Klammer.'},
+{q:'Was macht HTML?',o:['Es lässt Computerspiele laufen','Es sagt, was die Teile einer Webseite sind','Es macht das Internet schneller'],a:1,why:'HTML ist eine Auszeichnungssprache: Sie zeichnet aus, was Überschrift, Absatz, Bild usw. ist.'}]},
+
+{t:'Das Grundgerüst',k:'head, body, title',
+intro:[
+'Bis jetzt hast du nur Inhalt geschrieben. Eine echte HTML-Datei hat aber immer ein <b>Grundgerüst</b>, und das sieht bei jeder Website gleich aus:',
+{code:'<!DOCTYPE html>\n<html lang="de">\n<head>\n  <meta charset="UTF-8">\n  <title>Meine Seite</title>\n</head>\n<body>\n  <h1>Hallo!</h1>\n</body>\n</html>'},
+{ul:['[[<!DOCTYPE html>]] sagt dem Browser: Das ist modernes HTML.','[[<html lang="de">]] umschliesst alles. [[lang]] verrät die Sprache.','[[<head>]] enthält Infos <em>über</em> die Seite. Der [[<title>]] erscheint oben im Browser-Tab. [[<meta charset="UTF-8">]] sorgt dafür, dass ä, ö und ü richtig erscheinen.','[[<body>]] enthält alles, was man auf der Seite sieht.']},
+'Elemente stecken ineinander wie Schachteln. Darum rückt man innere Elemente ein (Taste <b>Tab</b>), so bleibt der Code lesbar. Mit [[<!-- Notiz -->]] schreibst du einen <b>Kommentar</b>: Den sieht nur, wer den Code liest.'],
+start:'<!DOCTYPE html>\n<html lang="de">\n<head>\n  <meta charset="UTF-8">\n  <title></title>\n</head>\n<body>\n  <!-- Hier kommt der sichtbare Inhalt hin -->\n\n</body>\n</html>\n',
+tasks:[
+['Gib der Seite einen [[<title>]] (schau auf den Tab der Vorschau)',d=>d.title.trim().length>0],
+['Setze eine Überschrift [[h1]] in den [[body]]',d=>!!d.body.querySelector('h1')],
+['Schreib darunter einen Absatz [[p]]',d=>!!d.body.querySelector('p')],
+['[[<!DOCTYPE html>]] steht noch ganz oben',(d,c)=>/^\s*<!doctype html>/i.test(c)]],
+hint:'Der Titel kommt zwischen [[<title>]] und [[</title>]]. Überschrift und Absatz schreibst du an die Stelle mit dem Kommentar.',
+sol:'<!DOCTYPE html>\n<html lang="de">\n<head>\n  <meta charset="UTF-8">\n  <title>Lennys Seite</title>\n</head>\n<body>\n  <h1>Willkommen!</h1>\n  <p>Das ist meine erste richtige Webseite.</p>\n</body>\n</html>\n',
+quiz:[
+{q:'Wo steht alles, was man auf der Webseite sieht?',o:['Im [[<head>]]','Im [[<body>]]','Im [[<title>]]'],a:1,why:'Der [[<body>]] ist der sichtbare Teil. Der [[<head>]] enthält nur Infos für den Browser.'},
+{q:'Was passiert mit [[<!-- Notiz -->]]?',o:['Es wird gross angezeigt','Der Browser zeigt es nicht an: Es ist ein Kommentar','Die Seite stürzt ab'],a:1,why:'Kommentare sind Notizen für Menschen, die den Code lesen.'}],
+note:'Ab Level 3 schreibst du nur noch den Inhalt des [[body]]. Das Grundgerüst ergänzt die Werkstatt im Hintergrund.'},
+
+{t:'Text gestalten',k:'Überschriften und Betonung',
+intro:[
+'Überschriften gibt es in sechs Stufen: [[<h1>]] ist die wichtigste, [[<h6>]] die kleinste. Nimm [[h1]] nur einmal pro Seite, wie den Titel eines Buches. Darunter gliederst du mit [[h2]], [[h3]] und so weiter.',
+{code:'<h1>Mein Lieblingsspiel</h1>\n<h2>Worum geht es?</h2>\n<p>Es ist <strong>mega</strong> spannend und <em>ziemlich</em> schwierig.</p>\n<hr>'},
+{ul:['[[<strong>]] markiert wichtigen Text, meist <b>fett</b> dargestellt.','[[<em>]] betont etwas, meist <em>kursiv</em>.','[[<br>]] macht einen Zeilenumbruch, [[<hr>]] eine Trennlinie. Beide haben <b>kein</b> End-Tag.']},
+'Gut zu wissen: Leerzeichen und Zeilenumbrüche im Code ignoriert der Browser. Ein neuer Absatz braucht ein neues [[p]].'],
+start:'<h1>Mein Lieblingsspiel</h1>\n<p>Ich spiele am liebsten …</p>\n',
+tasks:[
+['Füge eine Unterüberschrift [[h2]] hinzu',d=>!!d.querySelector('h2')],
+['Mach ein Wort wichtig mit [[strong]]',d=>{const e=d.querySelector('strong');return e&&e.textContent.trim()}],
+['Betone ein Wort mit [[em]]',d=>{const e=d.querySelector('em');return e&&e.textContent.trim()}],
+['Setze eine Trennlinie [[hr]]',d=>!!d.querySelector('hr')]],
+hint:'Das Wort kommt zwischen die Tags: [[<strong>cool</strong>]]. Für die Linie reicht [[<hr>]] allein.',
+sol:'<h1>Mein Lieblingsspiel</h1>\n<p>Ich spiele am liebsten <strong>Minecraft</strong>.</p>\n<hr>\n<h2>Warum?</h2>\n<p>Man kann <em>alles</em> bauen, was man will.</p>\n',
+quiz:[
+{q:'Welche Überschrift ist die wichtigste?',o:['[[h6]]','[[h1]]','[[h3]]'],a:1,why:'Je kleiner die Zahl, desto wichtiger die Überschrift.'},
+{q:'Du drückst im Code fünfmal Enter zwischen zwei Wörtern. Was zeigt der Browser?',o:['Fünf leere Zeilen','Nur ein Leerzeichen','Eine Fehlermeldung'],a:1,why:'HTML fasst Leerraum zusammen. Für neue Zeilen brauchst du [[<br>]] oder ein neues [[<p>]].'}]},
+
+{t:'Listen',k:'ul, ol, li',
+intro:[
+'Listen sind überall: Menüs, Top 10, Einkaufszettel. HTML kennt zwei Arten:',
+{ul:['[[<ul>]] (<em>unordered list</em>): Aufzählung mit Punkten.','[[<ol>]] (<em>ordered list</em>): nummerierte Liste.','Jeder Eintrag steckt in einem [[<li>]] (<em>list item</em>).']},
+{code:'<h2>Was ich zum Skaten brauche</h2>\n<ul>\n  <li>Board</li>\n  <li>Helm</li>\n  <li>Schoner</li>\n</ul>\n\n<h2>Meine Top 3 Tricks</h2>\n<ol>\n  <li>Ollie</li>\n  <li>Kickflip</li>\n  <li>Shuvit</li>\n</ol>'},
+'Listen kann man verschachteln: Ein [[<ul>]] innerhalb eines [[<li>]] ergibt eine Unterliste.'],
+start:'<h2>Meine Lieblingssongs</h2>\n\n',
+tasks:[
+['Mach eine Punkte-Liste [[ul]] mit mindestens 3 Einträgen',d=>[...d.querySelectorAll('ul')].some(u=>u.querySelectorAll(':scope>li').length>=3)],
+['Mach eine nummerierte Liste [[ol]] mit mindestens 3 Einträgen',d=>[...d.querySelectorAll('ol')].some(u=>u.querySelectorAll(':scope>li').length>=3)],
+['Gib der zweiten Liste eine eigene Überschrift [[h2]]',d=>d.querySelectorAll('h2').length>=2]],
+hint:'Zuerst [[<ul>]], dann jede Zeile als [[<li>…</li>]], am Schluss [[</ul>]]. Die nummerierte Liste geht genau gleich mit [[ol]].',
+sol:'<h2>Meine Lieblingssongs</h2>\n<ul>\n  <li>Song A</li>\n  <li>Song B</li>\n  <li>Song C</li>\n</ul>\n\n<h2>Meine Top 3 Games</h2>\n<ol>\n  <li>Minecraft</li>\n  <li>Rocket League</li>\n  <li>Mario Kart</li>\n</ol>\n',
+quiz:[
+{q:'Welche Liste wird automatisch nummeriert?',o:['[[<ul>]]','[[<ol>]]','[[<li>]]'],a:1,why:'[[ol]] heisst <em>ordered list</em>, also geordnete Liste mit Zahlen.'},
+{q:'Was steht direkt in einem [[<ul>]]?',o:['[[<li>]]-Elemente','[[<p>]]-Elemente','Nur Text'],a:0,why:'Jeder Eintrag einer Liste ist ein [[<li>]].'}]},
+
+{t:'Links',k:'a, href, Attribute',
+intro:[
+'Das <em>Hyper</em> in HyperText sind Links. Sie verbinden Seiten zum World Wide Web. Ein Link ist ein [[<a>]]-Element (<em>anchor</em>, Anker):',
+{code:'<a href="https://www.srf.ch">Zu SRF</a>'},
+'Neu ist das <b>Attribut</b> [[href]]. Attribute stehen im Start-Tag und geben Zusatzinfos, immer in der Form [[name="wert"]]. [[href]] ist das Ziel, der Text zwischen den Tags ist das, worauf man klickt.',
+{ul:['[[target="_blank"]] öffnet den Link in einem neuen Tab.','Link auf eine eigene Seite: [[href="kontakt.html"]].','Sprung innerhalb der Seite: Gib einem Element eine [[id="tricks"]] und verlinke mit [[href="#tricks"]].']},
+'In der Vorschau öffnen sich Links zu anderen Websites nicht wirklich, die Werkstatt zeigt dir stattdessen, wohin sie führen. Sprünge mit [[#]] funktionieren.'],
+start:'<h1>Meine Lieblings-Websites</h1>\n<p>Hier findest du coole Seiten:</p>\n\n',
+tasks:[
+['Setze einen Link [[<a>]] zu einer Adresse, die mit [[https://]] beginnt',d=>[...d.querySelectorAll('a')].some(a=>/^https?:\/\/\S+\.\S+/i.test(a.getAttribute('href')||''))],
+['Der Link hat einen Klick-Text zwischen den Tags',d=>[...d.querySelectorAll('a')].some(a=>a.textContent.trim())],
+['Ein Link öffnet sich in einem neuen Tab ([[target="_blank"]])',d=>!!d.querySelector('a[target="_blank"]')],
+['Baue einen Sprung-Link mit [[#]] zu einem Element mit passender [[id]]',d=>[...d.querySelectorAll('a[href^="#"]')].some(a=>{const id=a.getAttribute('href').slice(1);return id&&d.getElementById(id)})]],
+hint:'Für den Sprung: Schreib z.B. [[<h2 id="games">Games</h2>]] weiter unten und oben einen Link [[<a href="#games">Zu den Games</a>]].',
+sol:'<h1>Meine Lieblings-Websites</h1>\n<p>Hier findest du coole Seiten:</p>\n<p><a href="https://www.srf.ch" target="_blank">SRF</a></p>\n<p><a href="#games">Weiter zu den Games</a></p>\n\n<h2 id="games">Games</h2>\n<p>Hier kommt bald mehr.</p>\n',
+quiz:[
+{q:'Welches Attribut bestimmt, wohin ein Link führt?',o:['[[src]]','[[href]]','[[link]]'],a:1,why:'[[href]] steht für <em>hypertext reference</em>, das Ziel des Links.'},
+{q:'Wie schreibt man ein Attribut richtig?',o:['[[href:https://x.ch]]','[[href="https://x.ch"]]','[[(href) https://x.ch]]'],a:1,why:'Name, Gleichheitszeichen, Wert in Anführungszeichen.'}]},
+
+{t:'Bilder',k:'img, src, alt',
+intro:[
+'Bilder bindest du mit [[<img>]] ein. Es hat <b>kein End-Tag</b>, alles steht im Start-Tag:',
+{code:'<img src="skate.svg" alt="Skater springt über eine Rampe" width="300">'},
+{ul:['[[src]] (<em>source</em>) ist der Dateiname oder die Adresse des Bildes.','[[alt]] beschreibt das Bild in Worten. Das hilft blinden Menschen mit Vorlese-Programm und erscheint, falls das Bild nicht lädt. Immer ausfüllen!','[[width]] legt die Breite in Pixeln fest. Die Höhe passt sich automatisch an.']},
+'Liegt das Bild im selben Ordner wie deine HTML-Datei, reicht der Dateiname. In der Werkstatt liegen diese drei Bilder für dich bereit:',
+{w:'imgs'}],
+start:'<h1>Mein Fotoalbum</h1>\n\n',
+tasks:[
+['Zeige ein Bild mit [[<img src="…">]]',d=>[...d.querySelectorAll('img')].some(i=>(i.getAttribute('src')||'').trim())],
+['Jedes Bild hat eine Beschreibung in [[alt]]',d=>{const a=[...d.querySelectorAll('img')];return a.length>0&&a.every(i=>(i.getAttribute('alt')||'').trim().length>2)}],
+['Ein Bild hat eine feste Breite mit [[width]]',d=>!!d.querySelector('img[width]')],
+['Zeige mindestens zwei verschiedene Bilder',d=>new Set([...d.querySelectorAll('img')].map(i=>i.getAttribute('src'))).size>=2]],
+hint:'Schreib [[<img src="berg.svg" alt="Berge im Sommer" width="250">]] und dann noch eine Zeile mit [[pizza.svg]].',
+sol:'<h1>Mein Fotoalbum</h1>\n<img src="berg.svg" alt="Berge mit Schnee" width="250">\n<img src="pizza.svg" alt="Pizza mit Salami" width="250">\n',
+quiz:[
+{q:'Warum gehört zu jedem Bild ein [[alt]]-Text?',o:['Damit das Bild schneller lädt','Damit auch Menschen, die das Bild nicht sehen, wissen, was drauf ist','Damit das Bild farbig wird'],a:1,why:'Vorlese-Programme lesen den [[alt]]-Text vor. Auch Google versteht so dein Bild.'},
+{q:'Welches Element hat KEIN End-Tag?',o:['[[<p>]]','[[<img>]]','[[<a>]]'],a:1,why:'[[<img>]] ist ein leeres Element: Es hat keinen Inhalt, nur Attribute.'}]},
+
+{t:'Farbe mit CSS',k:'style, Selektor, Eigenschaft',
+intro:[
+'HTML sagt, <b>was</b> etwas ist. <b>CSS</b> (<em>Cascading Style Sheets</em>) sagt, <b>wie es aussieht</b>: Farben, Schriften, Abstände. CSS schreibst du in ein [[<style>]]-Element:',
+{code:'<style>\n  h1 {\n    color: tomato;\n    text-align: center;\n  }\n</style>'},
+{ul:['[[h1]] ist der <b>Selektor</b>: Er wählt aus, welche Elemente gemeint sind.','[[color]] ist die <b>Eigenschaft</b>, [[tomato]] der <b>Wert</b>. Jede Zeile endet mit einem Strichpunkt [[;]].','Alles steht in geschweiften Klammern [[{ }]].']},
+'Nützliche Eigenschaften: [[color]] (Textfarbe), [[background-color]] (Hintergrund), [[font-family]] (Schriftart, z.B. [[Arial, sans-serif]]), [[font-size]] (Grösse, z.B. [[20px]]), [[text-align]] ([[left]], [[center]], [[right]]).',
+'Farben gehen als englische Namen ([[red]], [[gold]], [[hotpink]]) oder als Hex-Code wie [[#ff5c8a]]. Mit dem Farbmischer findest du jeden Code:',
+{w:'picker'}],
+start:'<style>\n  body {\n    background-color: lightyellow;\n  }\n  h1 {\n    color: tomato;\n  }\n</style>\n\n<h1>Meine Seite</h1>\n<p>Hier kommt Farbe ins Spiel.</p>\n',
+tasks:[
+['Gib allen Absätzen [[p]] eine Textfarbe ([[color]])',d=>rule(d,'p','color')],
+['Wähle eine andere Schrift für [[body]] ([[font-family]])',d=>rule(d,'body','font-family')],
+['Zentriere die [[h1]] ([[text-align: center]])',d=>rule(d,'h1','text-align',v=>v==='center')],
+['Gib [[body]] eine neue Hintergrundfarbe statt lightyellow',d=>rule(d,'body','background-color',v=>v!=='lightyellow')]],
+hint:'Eine neue Regel für Absätze sieht so aus: [[p { color: navy; }]]. Schreib sie in den [[<style>]]-Bereich, vor [[</style>]].',
+sol:'<style>\n  body {\n    background-color: #e8f4ff;\n    font-family: Arial, sans-serif;\n  }\n  h1 {\n    color: tomato;\n    text-align: center;\n  }\n  p {\n    color: navy;\n  }\n</style>\n\n<h1>Meine Seite</h1>\n<p>Hier kommt Farbe ins Spiel.</p>\n',
+quiz:[
+{q:'In [[p { color: blue; }]] ist was der Selektor?',o:['[[p]]','[[color]]','[[blue]]'],a:0,why:'Der Selektor steht vor der geschweiften Klammer und wählt die Elemente aus.'},
+{q:'Welche Eigenschaft ändert die Textfarbe?',o:['[[text-color]]','[[font-color]]','[[color]]'],a:2,why:'Einfach [[color]]. Für den Hintergrund heisst es [[background-color]].'}]},
+
+{t:'Klassen und Boxen',k:'class, padding, border',
+intro:[
+'Was, wenn nur <em>einige</em> Elemente anders aussehen sollen? Dafür gibt es <b>Klassen</b>. Du gibst Elementen das Attribut [[class]] und sprichst sie in CSS mit einem Punkt an:',
+{code:'<style>\n  .karte {\n    background-color: white;\n    padding: 16px;\n    border: 3px solid black;\n    border-radius: 12px;\n    margin-bottom: 20px;\n  }\n</style>\n\n<div class="karte">\n  <h2>Pizza</h2>\n  <p>Mein Lieblingsessen.</p>\n</div>'},
+'[[<div>]] ist eine neutrale Kiste. Sie bedeutet nichts, ist aber praktisch zum Gruppieren und Gestalten. Jedes Element ist eine <b>Box</b> mit mehreren Schichten:',
+{w:'box'},
+{ul:['[[padding]]: Innenabstand zwischen Inhalt und Rand','[[border]]: der Rand, z.B. [[2px solid navy]] (Dicke, Art, Farbe)','[[margin]]: Aussenabstand zu den Nachbarn','[[border-radius]]: runde Ecken']}],
+start:'<style>\n  body {\n    background-color: #eeeeee;\n    font-family: Arial, sans-serif;\n  }\n</style>\n\n<h1>Meine Lieblingsdinge</h1>\n\n<div>\n  <h2>Pizza</h2>\n  <p>Am liebsten mit Salami.</p>\n</div>\n\n<div>\n  <h2>Skaten</h2>\n  <p>Jeden Mittwoch im Skatepark.</p>\n</div>\n',
+tasks:[
+['Erstelle in CSS eine Klasse (Selektor mit Punkt, z.B. [[.karte]])',d=>classRules(d).length>0],
+['Gib beiden [[div]] diese Klasse mit [[class="…"]]',d=>{const divs=[...d.querySelectorAll('div')];return divs.length>=2&&classNames(d).some(c=>divs.filter(x=>x.classList.contains(c)).length>=2)}],
+['Die Klasse bekommt einen Innenabstand ([[padding]])',d=>classRules(d).some(r=>has(r,'padding'))],
+['Die Klasse bekommt einen Rand oder runde Ecken ([[border]])',d=>classRules(d).some(r=>has(r,'border'))]],
+hint:'In CSS: [[.karte { padding: 16px; border: 2px solid black; }]]. Im HTML: [[<div class="karte">]] (ohne Punkt!).',
+sol:'<style>\n  body {\n    background-color: #eeeeee;\n    font-family: Arial, sans-serif;\n  }\n  .karte {\n    background-color: white;\n    padding: 16px;\n    border: 3px solid black;\n    border-radius: 12px;\n    margin-bottom: 20px;\n  }\n</style>\n\n<h1>Meine Lieblingsdinge</h1>\n\n<div class="karte">\n  <h2>Pizza</h2>\n  <p>Am liebsten mit Salami.</p>\n</div>\n\n<div class="karte">\n  <h2>Skaten</h2>\n  <p>Jeden Mittwoch im Skatepark.</p>\n</div>\n',
+quiz:[
+{q:'Wie sprichst du in CSS alle Elemente mit [[class="karte"]] an?',o:['[[karte]]','[[#karte]]','[[.karte]]'],a:2,why:'Klassen beginnen in CSS mit einem Punkt. Das [[#]] ist für eine [[id]].'},
+{q:'Was ist [[padding]]?',o:['Der Abstand innerhalb des Rands','Der Abstand zu anderen Elementen','Die Dicke des Rands'],a:0,why:'Padding polstert den Inhalt nach innen. Den Abstand nach aussen macht [[margin]].'}]},
+
+{t:'Seitenstruktur',k:'header, nav, main, footer',
+intro:[
+'Grosse Websites sind in Bereiche gegliedert. HTML hat dafür eigene Elemente. Sie sehen zuerst aus wie ein [[div]], sagen aber, <b>welche Rolle</b> ein Bereich hat. Das hilft Suchmaschinen, Vorlese-Programmen und dir beim Lesen des Codes.',
+{w:'layout'},
+{ul:['[[<header>]]: Kopfbereich mit Titel oder Logo','[[<nav>]]: Navigation, also das Menü mit Links','[[<main>]]: der Hauptinhalt, nur einmal pro Seite','[[<section>]]: ein Abschnitt mit eigenem Thema','[[<footer>]]: Fussbereich mit Kontakt oder Copyright']}],
+start:'<style>\n  header, footer {\n    background-color: gold;\n    padding: 10px;\n  }\n  section {\n    border-bottom: 1px solid #ccc;\n  }\n</style>\n\n<!-- Baue die Seite aus header, nav, main, section und footer -->\n<h1>Die Seite über mich</h1>\n<p>Hallo! Hier erfährst du alles über meine Hobbys.</p>\n',
+tasks:[
+['Packe die Hauptüberschrift in einen [[<header>]]',d=>!!d.querySelector('header h1')],
+['Baue ein Menü [[<nav>]] mit mindestens 2 Links',d=>{const n=d.querySelector('nav');return n&&n.querySelectorAll('a').length>=2}],
+['Lege einen [[<main>]] mit mindestens 2 [[<section>]] an',d=>{const m=d.querySelector('main');return m&&m.querySelectorAll('section').length>=2}],
+['Schliesse die Seite mit einem [[<footer>]] ab',d=>!!d.querySelector('footer')]],
+hint:'Die Reihenfolge: [[<header>]] (darin [[h1]] und [[<nav>]]), dann [[<main>]] mit den [[<section>]], am Schluss [[<footer>]]. Jedes Element braucht sein End-Tag.',
+sol:'<style>\n  header, footer {\n    background-color: gold;\n    padding: 10px;\n  }\n  section {\n    border-bottom: 1px solid #ccc;\n  }\n</style>\n\n<header>\n  <h1>Die Seite über mich</h1>\n  <nav>\n    <a href="#hobbys">Hobbys</a>\n    <a href="#kontakt">Kontakt</a>\n  </nav>\n</header>\n\n<main>\n  <section id="hobbys">\n    <h2>Hobbys</h2>\n    <p>Skaten und Gamen.</p>\n  </section>\n  <section id="kontakt">\n    <h2>Kontakt</h2>\n    <p>Schreib mir!</p>\n  </section>\n</main>\n\n<footer>\n  <p>Gemacht mit HTML</p>\n</footer>\n',
+quiz:[
+{q:'Wohin gehört das Menü mit den Links?',o:['In den [[<footer>]]','In ein [[<nav>]]','In den [[<head>]]'],a:1,why:'[[nav]] steht für Navigation. Es steht meist im [[<header>]].'},
+{q:'Wie oft sollte [[<main>]] auf einer Seite vorkommen?',o:['Einmal','Für jeden Abschnitt einmal','Gar nicht'],a:0,why:'Es gibt nur einen Hauptinhalt. Abschnitte darin sind [[<section>]].'}]},
+
+{t:'Tabellen',k:'table, tr, th, td',
+intro:[
+'Für Daten in Zeilen und Spalten, wie Stundenpläne, Ranglisten oder Highscores, gibt es [[<table>]]:',
+{code:'<table>\n  <tr>\n    <th>Spieler</th>\n    <th>Punkte</th>\n  </tr>\n  <tr>\n    <td>Mia</td>\n    <td>1250</td>\n  </tr>\n</table>'},
+{ul:['[[<tr>]]: eine Zeile (<em>table row</em>)','[[<th>]]: eine Kopfzelle, fett und zentriert (<em>table header</em>)','[[<td>]]: eine normale Zelle (<em>table data</em>)']},
+'Ohne CSS hat eine Tabelle keine Linien. Darum steht in der Vorlage schon etwas CSS: [[border]] für die Zellen und [[border-collapse: collapse]], damit die Linien nicht doppelt sind.'],
+start:'<style>\n  table {\n    border-collapse: collapse;\n  }\n  th, td {\n    border: 1px solid #999;\n    padding: 6px 12px;\n  }\n  th {\n    background-color: #ffd23f;\n  }\n</style>\n\n<h2>Highscores</h2>\n\n',
+tasks:[
+['Erstelle eine [[<table>]]',d=>!!d.querySelector('table')],
+['Die erste Zeile hat mindestens 2 Kopfzellen [[<th>]]',d=>{const r=d.querySelector('table tr');return r&&r.querySelectorAll('th').length>=2}],
+['Darunter folgen mindestens 3 Zeilen mit Daten [[<td>]]',d=>[...d.querySelectorAll('table tr')].filter(r=>r.querySelector('td')).length>=3]],
+hint:'Bau zuerst eine Zeile [[<tr>]] mit zwei [[<th>]]. Dann kopierst du eine Zeile mit [[<td>]] dreimal.',
+sol:'<style>\n  table {\n    border-collapse: collapse;\n  }\n  th, td {\n    border: 1px solid #999;\n    padding: 6px 12px;\n  }\n  th {\n    background-color: #ffd23f;\n  }\n</style>\n\n<h2>Highscores</h2>\n<table>\n  <tr>\n    <th>Spieler</th>\n    <th>Punkte</th>\n  </tr>\n  <tr>\n    <td>Lenny</td>\n    <td>1820</td>\n  </tr>\n  <tr>\n    <td>Mia</td>\n    <td>1250</td>\n  </tr>\n  <tr>\n    <td>Noah</td>\n    <td>990</td>\n  </tr>\n</table>\n',
+quiz:[
+{q:'Welches Element ist eine Tabellen-Zeile?',o:['[[<td>]]','[[<tr>]]','[[<th>]]'],a:1,why:'[[tr]] = <em>table row</em>. Die Zellen stecken darin.'},
+{q:'Wofür ist [[<th>]] da?',o:['Für Kopfzellen, z.B. Spaltentitel','Für die ganze Tabelle','Für eine Trennlinie'],a:0,why:'[[th]] = <em>table header</em>, die Überschrift einer Spalte oder Zeile.'}]},
+
+{t:'Formulare',k:'form, input, label, button',
+intro:[
+'Anmelden, suchen, kommentieren: Dafür braucht es Formulare. Sie bestehen aus Eingabefeldern in einem [[<form>]]:',
+{code:'<form>\n  <label for="name">Dein Name</label>\n  <input type="text" id="name" placeholder="z.B. Mia">\n\n  <label for="mail">E-Mail</label>\n  <input type="email" id="mail">\n\n  <button>Abschicken</button>\n</form>'},
+{ul:['[[<input>]] hat kein End-Tag. Das Attribut [[type]] bestimmt die Art: [[text]], [[email]], [[number]], [[password]], [[checkbox]], [[color]], [[date]] und mehr.','[[<label>]] beschriftet ein Feld. Wenn [[for]] beim Label und [[id]] beim Feld gleich sind, gehören sie zusammen: Klick aufs Label, und der Cursor springt ins Feld.','[[placeholder]] zeigt grauen Beispieltext. [[<textarea>]] ist ein grosses Textfeld, [[<button>]] ein Knopf.']},
+'Damit ein Formular wirklich etwas verschickt, braucht es einen Server. In der Vorschau zeigt die Werkstatt einfach eine Meldung.'],
+start:'<h2>Melde dich für das Turnier an</h2>\n\n',
+tasks:[
+['Baue ein [[<form>]]',d=>!!d.querySelector('form')],
+['Füge ein Textfeld [[<input type="text">]] ein',d=>!!d.querySelector('form input[type="text" i]')],
+['Füge ein Feld für die E-Mail ([[type="email"]]) ein',d=>!!d.querySelector('form input[type="email" i]')],
+['Ein [[<label>]] gehört per [[for]] zu einem Feld',d=>[...d.querySelectorAll('label[for]')].some(l=>{const f=d.getElementById(l.getAttribute('for'));return f&&/^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName)})],
+['Zum Schluss ein [[<button>]]',d=>!!d.querySelector('form button, form input[type="submit" i]')]],
+hint:'Kopier das Beispiel oben und pass es an. Wichtig: [[for="name"]] beim Label und [[id="name"]] beim Feld müssen gleich sein.',
+sol:'<h2>Melde dich für das Turnier an</h2>\n<form>\n  <p>\n    <label for="name">Dein Name</label><br>\n    <input type="text" id="name" placeholder="z.B. Mia">\n  </p>\n  <p>\n    <label for="mail">E-Mail</label><br>\n    <input type="email" id="mail">\n  </p>\n  <button>Anmelden</button>\n</form>\n',
+quiz:[
+{q:'Was bestimmt, ob ein [[<input>]] ein Textfeld oder eine Checkbox ist?',o:['Das Attribut [[type]]','Das Attribut [[name]]','Das [[<label>]]'],a:0,why:'[[type="checkbox"]] macht ein Häkchen-Feld, [[type="text"]] ein Textfeld.'},
+{q:'Wann gehören [[<label for="x">]] und ein Feld zusammen?',o:['Wenn sie nebeneinander stehen','Wenn das Feld [[id="x"]] hat','Immer automatisch'],a:1,why:'[[for]] und [[id]] müssen den gleichen Wert haben.'}]},
+
+{t:'Layout mit Flexbox',k:'display: flex, gap',
+intro:[
+'Normalerweise stapeln sich Elemente untereinander. Willst du sie <b>nebeneinander</b>, zum Beispiel Karten oder Menüpunkte, nimmst du <b>Flexbox</b>. Du schreibst [[display: flex;]] auf das <em>Eltern</em>-Element, und seine Kinder reihen sich auf:',
+{code:'<style>\n  .reihe {\n    display: flex;\n    gap: 16px;\n    justify-content: center;\n    flex-wrap: wrap;\n  }\n</style>\n\n<div class="reihe">\n  <div>Eins</div>\n  <div>Zwei</div>\n  <div>Drei</div>\n</div>'},
+'Probier aus, wie [[justify-content]] die Kinder verteilt:',
+{w:'flex'},
+{ul:['[[gap]]: Abstand zwischen den Kindern','[[justify-content]]: Verteilung in der Reihe','[[align-items]]: Ausrichtung quer dazu, z.B. [[center]]','[[flex-wrap: wrap]]: bricht in die nächste Zeile um, wenn der Platz nicht reicht. Wichtig fürs Handy!']}],
+start:'<style>\n  body {\n    font-family: Arial, sans-serif;\n  }\n  .karte {\n    background-color: #ffd23f;\n    padding: 16px;\n    border-radius: 12px;\n    width: 140px;\n  }\n</style>\n\n<h2>Meine Hobbys</h2>\n<div class="karten">\n  <div class="karte">Skaten</div>\n  <div class="karte">Gamen</div>\n  <div class="karte">Musik</div>\n</div>\n',
+tasks:[
+['Stell die Karten nebeneinander: [[.karten]] bekommt [[display: flex]]',d=>rule(d,'.karten','display',v=>v==='flex')],
+['Gib ihnen Abstand mit [[gap]]',d=>cssRules(d).some(r=>sels(r).includes('.karten')&&(r.style.gap||r.style.columnGap))],
+['Verteile sie mit [[justify-content]]',d=>rule(d,'.karten','justify-content')],
+['Sorg fürs Handy vor: [[flex-wrap: wrap]]',d=>rule(d,'.karten','flex-wrap',v=>v==='wrap')]],
+hint:'Du brauchst eine neue Regel für den Behälter: [[.karten { display: flex; gap: 12px; … }]]. Nicht für [[.karte]] ohne n!',
+sol:'<style>\n  body {\n    font-family: Arial, sans-serif;\n  }\n  .karten {\n    display: flex;\n    gap: 12px;\n    justify-content: center;\n    flex-wrap: wrap;\n  }\n  .karte {\n    background-color: #ffd23f;\n    padding: 16px;\n    border-radius: 12px;\n    width: 140px;\n  }\n</style>\n\n<h2>Meine Hobbys</h2>\n<div class="karten">\n  <div class="karte">Skaten</div>\n  <div class="karte">Gamen</div>\n  <div class="karte">Musik</div>\n</div>\n',
+quiz:[
+{q:'Auf welches Element schreibst du [[display: flex]]?',o:['Auf jedes Kind einzeln','Auf das Eltern-Element, das die Kinder umschliesst','Auf den [[<head>]]'],a:1,why:'Flexbox ordnet die Kinder eines Elements an. Darum gehört es auf den Behälter.'},
+{q:'Was macht [[gap: 20px]]?',o:['20px Abstand zwischen den Kindern','20px Rand um die ganze Seite','Macht die Kinder 20px breit'],a:0,why:'[[gap]] heisst Lücke, und zwar zwischen den Elementen.'}]}
+];
+
+const TEMPLATE='<!DOCTYPE html>\n<html lang="de">\n<head>\n  <meta charset="UTF-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1">\n  <title>Meine Website</title>\n  <style>\n    body {\n      margin: 0;\n      font-family: Arial, sans-serif;\n      background-color: #fffdf6;\n      color: #17161c;\n    }\n    header {\n      background-color: #ffd23f;\n      padding: 24px;\n      text-align: center;\n    }\n    nav {\n      display: flex;\n      gap: 16px;\n      justify-content: center;\n      flex-wrap: wrap;\n    }\n    nav a {\n      color: #17161c;\n      font-weight: bold;\n    }\n    main {\n      max-width: 800px;\n      margin: 0 auto;\n      padding: 16px;\n    }\n    img {\n      max-width: 100%;\n    }\n    footer {\n      background-color: #17161c;\n      color: white;\n      text-align: center;\n      padding: 16px;\n    }\n  </style>\n</head>\n<body>\n  <header>\n    <h1>Hi, ich bin …</h1>\n    <nav>\n      <a href="#ueber-mich">Über mich</a>\n      <a href="#hobbys">Hobbys</a>\n      <a href="#kontakt">Kontakt</a>\n    </nav>\n  </header>\n\n  <main>\n    <section id="ueber-mich">\n      <h2>Über mich</h2>\n      <p>Schreib hier etwas über dich.</p>\n    </section>\n\n    <section id="hobbys">\n      <h2>Meine Hobbys</h2>\n      <ul>\n        <li>Hobby 1</li>\n        <li>Hobby 2</li>\n      </ul>\n      <img src="skate.svg" alt="Skater auf einer Rampe" width="300">\n    </section>\n\n    <section id="kontakt">\n      <h2>Kontakt</h2>\n      <p>Schreib mir eine Nachricht!</p>\n    </section>\n  </main>\n\n  <footer>\n    <p>© 2026 · gemacht mit HTML</p>\n  </footer>\n</body>\n</html>\n';
+
+const PC=[
+['Eigener Titel im Browser-Tab',d=>d.title.trim()&&d.title.trim()!=='Meine Website'],
+['Hauptüberschrift mit deinem Namen',d=>{const h=d.querySelector('h1');return h&&!h.textContent.includes('…')&&h.textContent.trim().length>3}],
+['Menü mit mindestens 3 Links',d=>d.querySelectorAll('nav a').length>=3],
+['Mindestens 3 Abschnitte [[<section>]]',d=>d.querySelectorAll('section').length>=3],
+['Alle Platzhalter-Texte ersetzt',(d,c)=>!/Schreib hier etwas|Hobby 1|Hobby 2/.test(c)],
+['Ein Bild mit [[alt]]-Text',d=>[...d.querySelectorAll('img')].some(i=>(i.getAttribute('alt')||'').trim())],
+['Eine Liste mit mindestens 3 Einträgen',d=>[...d.querySelectorAll('ul,ol')].some(u=>u.querySelectorAll('li').length>=3)],
+['Ein Link zu einer anderen Website',d=>[...d.querySelectorAll('a')].some(a=>/^https?:/i.test(a.getAttribute('href')||''))],
+['Eine Tabelle oder ein Formular',d=>!!d.querySelector('table,form')],
+['Eine eigene CSS-Klasse im Einsatz',d=>classNames(d).some(c=>{try{return d.querySelector('.'+CSS.escape(c))}catch(e){return false}})]];
+
+const SPICK=[
+['Grundgerüst',[['<!DOCTYPE html>','Erste Zeile jeder HTML-Datei'],['<html lang="de"> … </html>','Umschliesst die ganze Seite'],['<head> … </head>','Infos über die Seite, unsichtbar'],['<meta charset="UTF-8">','Damit ä, ö, ü richtig erscheinen'],['<title> … </title>','Text im Browser-Tab'],['<body> … </body>','Alles, was man sieht'],['<!-- Kommentar -->','Notiz im Code, wird nicht angezeigt']]],
+['Text',[['<h1> … </h1> bis <h6>','Überschriften, h1 ist die wichtigste'],['<p> … </p>','Absatz'],['<strong> … </strong>','Wichtiger Text, fett'],['<em> … </em>','Betonter Text, kursiv'],['<mark> … </mark>','Markierter Text, gelb'],['<br>','Zeilenumbruch, kein End-Tag'],['<hr>','Trennlinie, kein End-Tag']]],
+['Listen',[['<ul> … </ul>','Liste mit Punkten'],['<ol> … </ol>','Nummerierte Liste'],['<li> … </li>','Ein Eintrag in der Liste']]],
+['Links und Bilder',[['<a href="https://…">Text</a>','Link zu einer Website'],['target="_blank"','Link öffnet in neuem Tab'],['<a href="#ziel">','Sprung zum Element mit id="ziel"'],['<img src="bild.jpg" alt="…">','Bild mit Beschreibung, kein End-Tag'],['width="300"','Bildbreite in Pixeln']]],
+['Struktur',[['<header>','Kopfbereich'],['<nav>','Menü mit Links'],['<main>','Hauptinhalt, einmal pro Seite'],['<section>','Abschnitt zu einem Thema'],['<footer>','Fussbereich'],['<div>','Neutrale Kiste zum Gruppieren'],['<span>','Neutraler Bereich mitten im Text'],['class="name"','Klasse für CSS'],['id="name"','Eindeutiger Name, z.B. für Sprung-Links']]],
+['Tabellen',[['<table>','Die Tabelle'],['<tr>','Eine Zeile'],['<th>','Kopfzelle'],['<td>','Normale Zelle']]],
+['Formulare',[['<form>','Das Formular'],['<label for="x">','Beschriftung für das Feld mit id="x"'],['<input type="text" id="x">','Eingabefeld, kein End-Tag'],['type="email" / "number" / "password"','Weitere Feld-Arten'],['type="checkbox" / "date" / "color"','Häkchen, Datum, Farbe'],['placeholder="…"','Grauer Beispieltext'],['<textarea>','Grosses Textfeld'],['<button>','Knopf']]],
+['CSS',[['<style> … </style>','Hier steht dein CSS'],['p { color: red; }','Selektor { Eigenschaft: Wert; }'],['.karte { … }','Alle Elemente mit class="karte"'],['#start { … }','Das Element mit id="start"'],['color','Textfarbe'],['background-color','Hintergrundfarbe'],['font-family','Schriftart, z.B. Arial, sans-serif'],['font-size','Schriftgrösse, z.B. 18px'],['text-align','left, center oder right'],['padding','Innenabstand'],['margin','Aussenabstand'],['border','Rand, z.B. 2px solid black'],['border-radius','Runde Ecken'],['width','Breite'],['display: flex','Kinder nebeneinander'],['gap','Abstand zwischen Flex-Kindern'],['justify-content','Verteilung in der Flex-Reihe']]]];
+
+const RANKS=[[0,'Neuling'],[200,'Tag-Tüftler'],[500,'Code-Bastler'],[900,'Web-Baumeister'],[1300,'HTML-Profi'],[1600,'HTML-Legende']];
+const K='html-werkstatt-v1';
+let S={done:{},code:{},quiz:{},project:null,cur:0};
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const xp=()=>Object.keys(S.done).length*100+Object.values(S.quiz).reduce((a,v)=>a+(v==='ok1'?20:v==='ok2'?5:0),0);
+const rankOf=x=>{let r=RANKS[0];for(const k of RANKS)if(x>=k[0])r=k;return r};
+const unlocked=i=>i===0||!!S.done[i-1];
+const $=s=>document.querySelector(s);
+
+function wrap(c){return /<html[\s>]|<!doctype/i.test(c)?c:'<!DOCTYPE html><html lang="de"><head><meta charset="UTF-8"><title>Meine Seite</title></head><body>'+c+'</body></html>'}
+const parse=c=>new DOMParser().parseFromString(wrap(c),'text/html');
+function cssRules(d){const out=[];d.querySelectorAll('style').forEach(st=>{try{const sh=new CSSStyleSheet();sh.replaceSync(st.textContent);for(const r of sh.cssRules)if(r.selectorText)out.push(r)}catch(e){}});return out}
+const sels=r=>r.selectorText.split(',').map(s=>s.trim().toLowerCase());
+function rule(d,sel,prop,test){return cssRules(d).some(r=>{if(!sels(r).includes(sel))return false;const v=r.style.getPropertyValue(prop).trim().toLowerCase();return !!v&&(!test||test(v))})}
+const has=(r,name)=>new RegExp('(^|;\\s*)'+name+'[\\w-]*\\s*:').test(r.style.cssText);
+const classRules=d=>cssRules(d).filter(r=>sels(r).some(s=>/^\.[\w-]+$/.test(s)));
+const classNames=d=>[...new Set(cssRules(d).flatMap(r=>sels(r)).filter(s=>/^\.[\w-]+$/.test(s)).map(s=>s.slice(1)))];
+
+function hlA(a){return a.replace(/("[^"]*"?|'[^']*'?)|([^\s="']+)|([\s\S])/g,(m,str,w)=>str?'<span class="s">'+esc(str)+'</span>':w?'<span class="a">'+esc(w)+'</span>':esc(m))}
+function hl(src){return src.replace(/(<!--[\s\S]*?(?:-->|$))|(<![^>]*>?)|(<\/?)([a-zA-Z][\w-]*)([^>]*?)(\/?>|$)|([^<]+)|(<)/g,(m,com,doc,op,tag,at,cl)=>com?'<span class="c">'+esc(com)+'</span>':doc?'<span class="d">'+esc(doc)+'</span>':tag?'<span class="t">'+esc(op+tag)+'</span>'+hlA(at)+'<span class="t">'+esc(cl)+'</span>':esc(m))}
+
+function detect(code){
+  let s=code.replace(/<!--[\s\S]*?(-->|$)/g,m=>m.replace(/[^\n]/g,' '));
+  s=s.replace(/(<(style|script)[^>]*>)([\s\S]*?)(<\/\2>)/gi,(m,a,t,b,c)=>a+b.replace(/[^\n]/g,' ')+c);
+  const st=[],out=[],re=/<(\/?)([a-zA-Z][\w-]*)\b[^>]*?(\/?)>/g,ln=i=>s.slice(0,i).split('\n').length;let m;
+  while((m=re.exec(s))){const cl=m[1],t=m[2].toLowerCase();
+    if(VOID.has(t)){if(cl)out.push([ln(m.index),'[[</'+t+'>]] braucht es nicht: [[<'+t+'>]] hat kein End-Tag.']);continue}
+    if(!cl){if(!m[3])st.push([t,ln(m.index)]);continue}
+    let k=st.length-1;while(k>=0&&st[k][0]!==t)k--;
+    if(k<0){out.push([ln(m.index),'[[</'+t+'>]] hat kein passendes Start-Tag.']);continue}
+    while(st.length-1>k){const[u,l]=st.pop();out.push([l,'[[<'+u+'>]] wird nicht geschlossen, es fehlt [[</'+u+'>]].'])}
+    st.pop()}
+  st.forEach(([u,l])=>out.push([l,'[[<'+u+'>]] wird nicht geschlossen, es fehlt [[</'+u+'>]].']));
+  return out.sort((a,b)=>a[0]-b[0]).slice(0,3);
+}
+function showDetect(el,code){const o=detect(code);el.classList.toggle('bad',o.length>0);el.innerHTML=o.length?o.map(([l,t])=>'<p><b>Zeile '+l+':</b> '+md(t)+'</p>').join(''):'<p>Tag-Detektiv: Alle Tags sind sauber geschlossen.</p>'}
+
+function makeEditor(root,val,onCh){
+  root.innerHTML='<div class="gut" aria-hidden="true"></div><div class="code"><pre class="hl" aria-hidden="true"></pre><textarea wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="HTML-Code"></textarea></div>';
+  const g=root.querySelector('.gut'),p=root.querySelector('pre'),t=root.querySelector('textarea');
+  const sync=()=>{p.scrollTop=t.scrollTop;p.scrollLeft=t.scrollLeft;g.scrollTop=t.scrollTop};
+  const paint=()=>{p.innerHTML=hl(t.value)+'\n ';g.textContent=Array.from({length:t.value.split('\n').length+1},(_,i)=>i+1).join('\n');sync()};
+  const ins=x=>{let ok=false;try{ok=document.execCommand('insertText',false,x)}catch(e){}if(!ok){t.setRangeText(x,t.selectionStart,t.selectionEnd,'end');t.dispatchEvent(new Event('input'))}};
+  t.addEventListener('keydown',e=>{
+    if(e.key==='Tab'&&!e.shiftKey&&!e.altKey){e.preventDefault();ins('  ')}
+    else if(e.key==='Enter'&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){
+      const b=t.value.slice(0,t.selectionStart),line=b.slice(b.lastIndexOf('\n')+1);let ind=line.match(/^[ \t]*/)[0];
+      const mm=line.match(/<([a-zA-Z][\w-]*)[^>]*>\s*$/);
+      if((mm&&!VOID.has(mm[1].toLowerCase())&&!/\/>\s*$/.test(line)&&!new RegExp('</'+mm[1]+'>','i').test(line))||/\{\s*$/.test(line))ind+='  ';
+      e.preventDefault();ins('\n'+ind)}
+  });
+  t.addEventListener('input',()=>{if(/[\u201C\u201D\u201E\u00AB\u00BB\u2018\u2019\u201A]/.test(t.value)){const c=t.selectionStart;t.value=t.value.replace(/[\u201C\u201D\u201E\u00AB\u00BB]/g,'"').replace(/[\u2018\u2019\u201A]/g,"'");t.setSelectionRange(c,c)}paint();onCh(t.value)});
+  t.addEventListener('scroll',sync);
+  t.value=val;paint();
+  return{get:()=>t.value,set:v=>{t.value=v;paint();onCh(v)},el:t};
+}
+
+function benchHTML(file,extra){return '<div class="bench"><div class="pane"><div class="phead"><span>'+file+'</span><span style="display:flex;gap:6px">'+(extra||'')+'<button class="sm" data-act="reset">Zurücksetzen</button></span></div><div class="ed"></div><div class="det"></div></div><div class="pane prev"><div class="bar"><span class="dots"><i></i><i></i><i></i></span><span class="ptab">Meine Seite</span><span class="url">werkstatt/'+file+'</span></div><iframe title="Vorschau"></iframe></div></div>'}
+
+function preview(box,code){
+  const f=box.querySelector('iframe'),tab=box.querySelector('.ptab');
+  const html=wrap(code).replace(/(src\s*=\s*["']?)(skate|berg|pizza)\.svg/gi,(m,a,n)=>a+IMG[n.toLowerCase()]);
+  f.onload=()=>{try{const d=f.contentDocument;tab.textContent=d.title.trim()||'Ohne Titel';
+    d.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a');if(!a)return;e.preventDefault();const h=a.getAttribute('href')||'';
+      if(h.startsWith('#')){if(h.length<2)return;const x=d.getElementById(decodeURIComponent(h.slice(1)));if(x)x.scrollIntoView({behavior:'smooth'});else toast('Kein Element mit [[id="'+h.slice(1)+'"]] gefunden.');return}
+      toast(h?'Dieser Link führt zu '+esc(h)+'. Auf deiner echten Website öffnet er sich.':'Dieser Link hat noch kein Ziel in [[href]].')});
+    d.addEventListener('submit',e=>{e.preventDefault();toast('Formular abgeschickt! Damit es wirklich ankommt, bräuchte es einen Server.')});
+  }catch(e){}};
+  f.srcdoc=html;
+}
+
+let tt;function toast(m){const el=$('#toast');el.innerHTML=md(m);el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),3400)}
+function boom(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const c=$('#cf'),cols=['#ffd23f','#ff5c8a','#2f4bff','#7ee0b5','#17161c'];c.innerHTML=Array.from({length:44},(_,i)=>'<i style="left:'+(Math.random()*100)+'%;background:'+cols[i%5]+';animation-delay:'+(Math.random()*.35).toFixed(2)+'s"></i>').join('');setTimeout(()=>c.innerHTML='',2100)}
+function confirmBtn(b,fn){if(b.dataset.arm){delete b.dataset.arm;b.textContent=b.dataset.txt;fn();return}b.dataset.txt=b.textContent;b.dataset.arm=1;b.textContent='Sicher? Nochmal klicken';setTimeout(()=>{if(b.dataset.arm){delete b.dataset.arm;b.textContent=b.dataset.txt}},3000)}
+
+function top(){
+  const x=xp(),r=rankOf(x),i=RANKS.indexOf(r),n=RANKS[i+1];
+  $('#xp').textContent=x;$('#rank').textContent=r[1];$('#lvls').textContent=Object.keys(S.done).length;
+  $('#xpbar').style.width=(n?Math.round((x-r[0])/(n[0]-r[0])*100):100)+'%';
+  $('#next').textContent=n?'noch '+(n[0]-x)+' bis «'+n[1]+'»':'Höchster Rang erreicht';
+  $('#tab-learn').href='#level-'+(S.cur+1);
+}
+
+const CHECK='<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const LOCK='<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="2.6" fill="none"/></svg>';
+function renderPath(){
+  $('#path').innerHTML='<h2>Lernpfad</h2><ol>'+L.map((l,k)=>{const st=S.done[k]?'done':unlocked(k)?'open':'lock';return '<li class="'+(S.done[k]?'d':'')+'"><a href="#level-'+(k+1)+'" class="node '+st+(k===S.cur?' cur':'')+'" data-k="'+k+'"'+(st==='lock'?' aria-disabled="true"':'')+(k===S.cur?' aria-current="step"':'')+'><span class="dot">'+(S.done[k]?CHECK:st==='lock'?LOCK:k+1)+'</span><span class="nm">'+l.t+'<small>'+l.k+'</small></span></a></li>'}).join('')+'</ol><a href="#projekt" class="node projlink"><span class="dot">★</span><span class="nm">Mein Projekt<small>Deine eigene Website</small></span></a><p class="saved">Dein Fortschritt wird in diesem Browser gespeichert.</p>';
+  const c=$('#path .cur');if(c&&innerWidth<=1000)c.scrollIntoView({block:'nearest',inline:'center'});
+}
+
+const W={
+imgs:()=>'<div class="gal">'+['skate','berg','pizza'].map(n=>'<figure><img src="'+IMG[n]+'" alt="Beispielbild '+n+'"><figcaption><code>'+n+'.svg</code></figcaption></figure>').join('')+'</div>',
+picker:()=>'<div class="picker"><input type="color" id="pick" value="#ff5c8a" aria-label="Farbe wählen"><code id="pickv">#ff5c8a</code><button class="sm" data-act="hex">Code kopieren</button></div>',
+box:()=>'<div class="bm"><span>margin</span><div class="bb"><span>border</span><div class="bp"><span>padding</span><div class="bc">Inhalt</div></div></div></div>',
+layout:()=>'<div class="lay" aria-label="Aufbau einer Seite"><div class="lh">header<small>nav</small></div><div class="lm">main<div>section</div><div>section</div></div><div class="lf">footer</div></div>',
+flex:()=>'<div class="flexdemo"><div class="fd" id="fd"><i>1</i><i>2</i><i>3</i></div><div class="fbtns">'+['flex-start','center','space-between','space-around'].map(v=>'<button class="sm'+(v==='flex-start'?' on':'')+'" data-jc="'+v+'">'+v+'</button>').join('')+'</div><code id="fdc">justify-content: flex-start;</code></div>'};
+
+let ed,timer;
+function renderLesson(i){
+  const l=L[i];S.cur=i;save();
+  const intro=l.intro.map(p=>typeof p==='string'?'<p>'+md(p)+'</p>':p.code?'<pre class="ex">'+hl(p.code)+'</pre>':p.ul?'<ul>'+p.ul.map(x=>'<li>'+md(x)+'</li>').join('')+'</ul>':p.w?W[p.w]():'').join('');
+  const quiz=l.quiz.map((q,qi)=>{const st=S.quiz[i+'-'+qi]||'',ok=st.startsWith('ok');return '<div class="q" data-q="'+qi+'"><p class="qq">'+md(q.q)+'</p><div class="opts">'+q.o.map((o,oi)=>'<button class="opt'+(ok&&oi===q.a?' right':'')+'" data-o="'+oi+'"'+(ok?' disabled':'')+'>'+md(o)+'</button>').join('')+'</div><p class="why"'+(ok?'':' hidden')+'>'+md(q.why)+'</p></div>'}).join('');
+  $('#lesson').innerHTML='<div class="lhead"><div><span class="lvl">Level '+(i+1)+' von '+L.length+'</span><h1>'+l.t+'</h1><p class="kick">'+l.k+'</p></div></div><article class="explain">'+intro+(l.note?'<p class="hintbox">'+md(l.note)+'</p>':'')+'</article>'+benchHTML('index.html')+
+   '<div class="below"><div class="card"><h2>Deine Mission</h2><ul class="tasks" id="tasks">'+l.tasks.map(t=>'<li><span>'+md(t[0])+'</span></li>').join('')+'</ul><div class="acts"><button class="btn go" id="done"></button><button class="btn" data-act="hint">Tipp</button><button class="btn" data-act="sol">Lösung ansehen</button></div><p class="hintbox" id="hint" hidden>'+md(l.hint)+'</p><div class="solbox" id="sol" hidden><pre class="ex">'+hl(l.sol)+'</pre><button class="btn" data-act="usesol">In den Editor übernehmen</button></div></div>'+
+   '<div class="card"><h2>Quiz</h2>'+quiz+'</div></div>'+
+   '<div class="nav2">'+(i>0?'<a class="btn" href="#level-'+i+'">Zurück zu Level '+i+'</a>':'<span></span>')+(i<L.length-1?'<a class="btn" id="nextlink" href="#level-'+(i+2)+'">Weiter zu Level '+(i+2)+'</a>':'<a class="btn go" href="#projekt">Zum Projekt</a>')+'</div>';
+  ed=makeEditor($('#lesson .ed'),S.code[i]??l.start,v=>{S.code[i]=v;clearTimeout(timer);timer=setTimeout(()=>{save();run()},260)});
+  run();
+}
+function run(){
+  const i=S.cur,l=L[i],c=ed.get(),box=$('#lesson .bench');
+  preview(box,c);showDetect(box.querySelector('.det'),c);
+  const d=parse(c),res=l.tasks.map(t=>{try{return !!t[1](d,c)}catch(e){return false}});
+  document.querySelectorAll('#tasks li').forEach((li,k)=>li.classList.toggle('ok',res[k]));
+  const all=res.every(Boolean),b=$('#done'),nx=$('#nextlink');
+  if(S.done[i]){b.textContent=i<L.length-1?'Geschafft! Weiter zu Level '+(i+2):'Geschafft! Weiter zum Projekt';b.className='btn win';b.disabled=false}
+  else{b.textContent=all?'Level abschliessen (+100 XP)':'Erfülle zuerst alle Punkte ('+res.filter(Boolean).length+'/'+res.length+')';b.className='btn go';b.disabled=!all}
+  if(nx){nx.classList.toggle('go',!!S.done[i]);if(!S.done[i]){nx.setAttribute('aria-disabled','true')}else nx.removeAttribute('aria-disabled')}
+}
+
+$('#lesson').addEventListener('click',e=>{
+  const b=e.target.closest('button,a');if(!b)return;const i=S.cur,l=L[i];
+  if(b.id==='nextlink'&&!S.done[i]){e.preventDefault();toast('Schliesse zuerst dieses Level ab.');return}
+  if(b.id==='done'){
+    if(S.done[i]){location.hash=i<L.length-1?'#level-'+(i+2):'#projekt';return}
+    const before=rankOf(xp());S.done[i]=Date.now();save();boom();
+    const after=rankOf(xp());toast('Level '+(i+1)+' geschafft! +100 XP'+(after!==before?' · Neuer Rang: '+after[1]:''));top();renderPath();run();return}
+  const act=b.dataset.act;
+  if(act==='hint'){const h=$('#hint');h.hidden=!h.hidden}
+  else if(act==='sol'){const s=$('#sol');s.hidden=!s.hidden;b.textContent=s.hidden?'Lösung ansehen':'Lösung verbergen'}
+  else if(act==='usesol'){ed.set(l.sol);toast('Lösung übernommen. Schau dir genau an, was anders ist!')}
+  else if(act==='reset')confirmBtn(b,()=>{ed.set(l.start);toast('Code zurückgesetzt.')});
+  else if(act==='hex'){copy($('#pickv').textContent)}
+  else if(b.dataset.jc){const v=b.dataset.jc;$('#fd').style.justifyContent=v;$('#fdc').textContent='justify-content: '+v+';';b.parentElement.querySelectorAll('.sm').forEach(x=>x.classList.toggle('on',x===b))}
+  else if(b.classList.contains('opt')){
+    const qi=+b.closest('.q').dataset.q,q=l.quiz[qi],key=i+'-'+qi,oi=+b.dataset.o;
+    if((S.quiz[key]||'').startsWith('ok'))return;
+    if(oi===q.a){const first=S.quiz[key]!=='miss';S.quiz[key]=first?'ok1':'ok2';save();b.classList.add('right');b.closest('.q').querySelectorAll('.opt').forEach(x=>x.disabled=true);b.closest('.q').querySelector('.why').hidden=false;toast(first?'Richtig! +20 XP':'Richtig! +5 XP');top()}
+    else{if(!S.quiz[key])S.quiz[key]='miss';save();b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');b.disabled=true}
+  }
+});
+$('#lesson').addEventListener('input',e=>{if(e.target.id==='pick')$('#pickv').textContent=e.target.value});
+$('#path').addEventListener('click',e=>{const a=e.target.closest('a[aria-disabled]');if(a){e.preventDefault();toast('Schliesse zuerst Level '+a.dataset.k+' ab.')}});
+
+function copy(text){
+  const done=()=>toast('Kopiert!'),fail=()=>toast('Kopieren hat nicht geklappt. Markiere den Code mit Strg+A und kopiere ihn mit Strg+C.');
+  try{navigator.clipboard.writeText(text).then(done,fail)}catch(e){fail()}
+}
+
+let ped,ptimer,pInit=false;
+function initProject(){
+  if(pInit)return;pInit=true;
+  const box=$('#pbox');box.innerHTML=benchHTML('index.html','<button class="sm" data-act="copy">Code kopieren</button><button class="sm" data-act="wide">Vorschau gross</button>');
+  $('#pchecks').innerHTML=PC.map(p=>'<li><span>'+md(p[0])+'</span></li>').join('');
+  let allBefore=null;
+  const prun=()=>{const c=ped.get(),b=$('#pbox .bench');preview(b,c);showDetect(b.querySelector('.det'),c);const d=parse(c);const r=PC.map(p=>{try{return !!p[1](d,c)}catch(e){return false}});document.querySelectorAll('#pchecks li').forEach((li,k)=>li.classList.toggle('ok',r[k]));const n=r.filter(Boolean).length;$('#pscore').textContent=n;if(allBefore===false&&n===10){boom();toast('10 von 10! Das ist eine richtige Profi-Website.')}allBefore=n===10};
+  ped=makeEditor(box.querySelector('.ed'),S.project??TEMPLATE,v=>{S.project=v;clearTimeout(ptimer);ptimer=setTimeout(()=>{save();prun()},300)});
+  box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.act==='copy')copy(ped.get());
+    else if(b.dataset.act==='wide'){const on=box.classList.toggle('full');b.textContent=on?'Nebeneinander':'Vorschau gross'}
+    else if(b.dataset.act==='reset')confirmBtn(b,()=>{ped.set(TEMPLATE);toast('Zurück zur Vorlage.')})});
+  prun();
+}
+
+let sInit=false;
+function initSpick(){
+  if(sInit)return;sInit=true;
+  const draw=q=>{q=q.trim().toLowerCase();const html=SPICK.map(([g,items])=>{const f=items.filter(([c,t])=>!q||(c+' '+t+' '+g).toLowerCase().includes(q));return f.length?'<div class="card"><h2>'+g+'</h2><dl>'+f.map(([c,t])=>'<div><dt><code>'+esc(c)+'</code></dt><dd>'+esc(t)+'</dd></div>').join('')+'</dl></div>':''}).join('');$('#spick').innerHTML=html||'<p class="empty">Nichts gefunden. Versuch ein anderes Wort.</p>'};
+  $('#find').addEventListener('input',e=>draw(e.target.value));draw('');
+}
+
+function route(){
+  const h=location.hash.slice(1),v=h==='projekt'?'projekt':h==='spickzettel'?'spick':'learn';
+  $('#v-learn').hidden=v!=='learn';$('#v-projekt').hidden=v!=='projekt';$('#v-spick').hidden=v!=='spick';
+  ['learn','projekt','spick'].forEach(x=>{const t=$('#tab-'+x);if(x===v)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current')});
+  if(v==='learn'){
+    const m=/^level-(\d+)$/.exec(h);let n=m?+m[1]-1:S.cur||0;if(!(n>=0&&n<L.length))n=0;
+    if(!unlocked(n)){toast('Level '+(n+1)+' ist noch gesperrt. Schliesse zuerst Level '+n+' ab.');n=L.findIndex((_,k)=>unlocked(k)&&!S.done[k]);if(n<0)n=L.length-1}
+    if(location.hash!=='#level-'+(n+1))history.replaceState(null,'','#level-'+(n+1));
+    renderLesson(n);renderPath();
+  }
+  if(v==='projekt')initProject();
+  if(v==='spick')initSpick();
+  top();window.scrollTo(0,0);
+}
+
+function start(data){
+  let o=data&&data.done?data:null;
+  if(!o){try{o=JSON.parse(localStorage.getItem(K)||'null')}catch(e){}}
+  if(o&&typeof o==='object')S=Object.assign(S,o);
+  window.claude?.hot?.snapshot?.(()=>S);
+  addEventListener('hashchange',route);
+  route();
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
